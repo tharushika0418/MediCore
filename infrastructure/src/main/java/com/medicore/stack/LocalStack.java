@@ -55,11 +55,17 @@ public class LocalStack extends Stack {
     DatabaseInstance patientServiceDb =
         createDatabase("PatientServiceDB", "patient_db");
 
+    DatabaseInstance analyticsServiceDb =
+        createDatabase("AnalyticsServiceDB", "analytics_db");
+
     CfnHealthCheck authDbHealthCheck =
         createDbHealthCheck(authServiceDb, "AuthServiceDBHealthCheck");
 
     CfnHealthCheck patientDbHealthCheck =
         createDbHealthCheck(patientServiceDb, "PatientServiceDBHealthCheck");
+
+    CfnHealthCheck analyticsDbHealthCheck =
+        createDbHealthCheck(analyticsServiceDb, "AnalyticsServiceDBHealthCheck");
 
     CfnCluster mskCluster = createMskCluster();
 
@@ -93,11 +99,13 @@ public class LocalStack extends Stack {
         createFargateService("AnalyticsService",
             "analytics-service",
             List.of(4002),
-            null,
-            null,
+            analyticsServiceDb,
+            "analytics_db",
             null,
             null);
 
+    analyticsService.getNode().addDependency(analyticsServiceDb);
+    analyticsService.getNode().addDependency(analyticsDbHealthCheck);
     analyticsService.getNode().addDependency(mskCluster);
 
     FargateService patientService = createFargateService("PatientService",
@@ -275,7 +283,8 @@ public class LocalStack extends Stack {
             .image(ContainerImage.fromRegistry("api-gateway"))
             .environment(Map.of(
                 "PATIENT_SERVICE_URL", "http://host.docker.internal:4000",
-                "AUTH_SERVICE_URL", "http://host.docker.internal:4005"
+                "AUTH_SERVICE_URL", "http://host.docker.internal:4005",
+                "ANALYTICS_SERVICE_URL", "http://host.docker.internal:4002"
             ))
             .portMappings(List.of(4004).stream()
                 .map(port -> PortMapping.builder()

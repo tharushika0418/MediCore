@@ -10,6 +10,7 @@ export function Layout() {
       <aside className="sidebar">
         <Logo />
         <nav>
+          <NavLink to="/dashboard" className="nav-link">Dashboard</NavLink>
           <NavLink to="/patients" className="nav-link">Patients</NavLink>
         </nav>
       </aside>

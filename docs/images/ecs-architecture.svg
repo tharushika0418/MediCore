@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>MediCore – Architecture on Amazon ECS</title>
+  <defs>
+    <marker id="a-rest" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+    <marker id="a-rpc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#34d399"/></marker>
+    <marker id="a-evt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"/></marker>
+    <marker id="a-db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c084fc"/></marker>
+  </defs>
+  <style>
+    .title{fill:#f8fafc;font-size:28px;font-weight:700}
+    .subtitle{fill:#94a3b8;font-size:15px}
+    .vpc{fill:#0d1628;stroke:#38bdf8;stroke-width:2}
+    .vpc-label{fill:#7dd3fc;font-size:17px;font-weight:700}
+    .subnet-pub{fill:#13233b;stroke:#3b82f6;stroke-width:1.2}
+    .zone{fill:#0f1a2e;stroke:#64748b;stroke-width:1.5;stroke-dasharray:8 6}
+    .zone-label{fill:#fdba74;font-size:16px;font-weight:600}
+    .cell-label{fill:#94a3b8;font-size:11px;font-weight:700;letter-spacing:.6px}
+    .client{fill:#3b1820;stroke:#fb7185;stroke-width:1.5}
+    .alb{fill:#1e1b4b;stroke:#818cf8;stroke-width:1.5}
+    .ecs-svc{fill:#13233b;stroke:#475569;stroke-width:1.2}
+    .task{fill:#0c2a3f;stroke:#38bdf8;stroke-width:1.5}
+    .kafka{fill:#2a1d06;stroke:#fbbf24;stroke-width:1.5}
+    .db{fill:#2e1065;stroke:#c084fc;stroke-width:1.5}
+    .name{fill:#f1f5f9;font-size:15px;font-weight:600}
+    .dbname{fill:#f1f5f9;font-size:13px;font-weight:600}
+    .meta{fill:#94a3b8;font-size:12px}
+    .meta-i{fill:#94a3b8;font-size:12px;font-style:italic}
+    .bg-g{fill:#6ee7b7;font-size:11px;font-weight:600}
+    .bg-k{fill:#fcd34d;font-size:11px;font-weight:600}
+    .bg-b{fill:#93c5fd;font-size:11px;font-weight:600}
+    .rest{fill:none;stroke:#94a3b8;stroke-width:2;stroke-dasharray:7 5}
+    .rpc{fill:none;stroke:#34d399;stroke-width:2;stroke-dasharray:7 5}
+    .sql{fill:none;stroke:#c084fc;stroke-width:2;stroke-dasharray:7 5}
+    .evt{fill:none;stroke:#fbbf24;stroke-width:3;stroke-dasharray:1 8;stroke-linecap:round}
+    .msg{fill:#fbbf24}
+    .legend{fill:#cbd5e1;font-size:13px}
+  </style>
+
+  <rect width="1600" height="1000" rx="16" fill="#0b1220"/>
+  <text x="40" y="52" class="title">MediCore – Architecture on Amazon ECS</text>
+  <text x="40" y="80" class="subtitle">Each microservice is an ECS service running an ECS task (Fargate) · only the load balancer is public</text>
+
+  <!-- Client -->
+  <rect x="30" y="406" width="150" height="90" rx="12" class="client"/>
+  <text x="105" y="445" text-anchor="middle" class="name">Frontend</text>
+  <text x="105" y="465" text-anchor="middle" class="meta">Client (React)</text>
+
+  <!-- VPC -->
+  <rect x="210" y="110" width="1350" height="790" rx="20" class="vpc"/>
+  <text x="232" y="138" class="vpc-label">VPC</text>
+
+  <!-- Public subnet: ALB -->
+  <rect x="230" y="350" width="215" height="200" rx="14" class="subnet-pub"/>
+  <rect x="245" y="400" width="185" height="102" rx="12" class="alb"/>
+  <text x="337" y="434" text-anchor="middle" class="name">Application</text>
+  <text x="337" y="453" text-anchor="middle" class="name">Load Balancer</text>
+  <text x="337" y="476" text-anchor="middle" class="meta">(ALB)</text>
+  <text x="337" y="538" text-anchor="middle" class="cell-label">PUBLIC SUBNET</text>
+
+  <!-- ECS cluster -->
+  <rect x="470" y="150" width="660" height="720" rx="18" class="zone"/>
+  <text x="490" y="180" class="zone-label">ECS Cluster</text>
+  <text x="1110" y="180" text-anchor="end" class="meta-i">Fargate · private subnets</text>
+
+  <!-- Row 1: Auth | Billing -->
+  <rect x="495" y="200" width="290" height="140" rx="12" class="ecs-svc"/>
+  <text x="511" y="223" class="cell-label">ECS SERVICE</text>
+  <rect x="515" y="236" width="250" height="90" rx="10" class="task"/>
+  <text x="640" y="268" text-anchor="middle" class="name">Auth Service</text>
+  <text x="640" y="287" text-anchor="middle" class="meta">(ECS task) · :4005</text>
+  <text x="640" y="308" text-anchor="middle" class="bg-b">JWT · BCrypt</text>
+
+  <rect x="815" y="200" width="290" height="140" rx="12" class="ecs-svc"/>
+  <text x="831" y="223" class="cell-label">ECS SERVICE</text>
+  <rect x="835" y="236" width="250" height="90" rx="10" class="task"/>
+  <text x="960" y="268" text-anchor="middle" class="name">Billing Service</text>
+  <text x="960" y="287" text-anchor="middle" class="meta">(ECS task) · :4001</text>
+  <text x="960" y="308" text-anchor="middle" class="bg-g">gRPC server :9001</text>
+
+  <!-- Row 2: API Gateway | Patient -->
+  <rect x="495" y="370" width="290" height="140" rx="12" class="ecs-svc"/>
+  <text x="511" y="393" class="cell-label">ECS SERVICE</text>
+  <rect x="515" y="406" width="250" height="90" rx="10" class="task"/>
+  <text x="640" y="438" text-anchor="middle" class="name">API Gateway</text>
+  <text x="640" y="457" text-anchor="middle" class="meta">(ECS task) · :4004</text>
+  <text x="640" y="478" text-anchor="middle" class="bg-b">JWT validation</text>
+
+  <rect x="815" y="370" width="290" height="140" rx="12" class="ecs-svc"/>
+  <text x="831" y="393" class="cell-label">ECS SERVICE</text>
+  <rect x="835" y="406" width="250" height="90" rx="10" class="task"/>
+  <text x="960" y="438" text-anchor="middle" class="name">Patient Service</text>
+  <text x="960" y="457" text-anchor="middle" class="meta">(ECS task) · :4000</text>
+  <text x="915" y="478" text-anchor="middle" class="bg-g">gRPC client</text>
+  <text x="1010" y="478" text-anchor="middle" class="bg-k">Kafka producer</text>
+
+  <!-- Row 3: Analytics -->
+  <rect x="815" y="540" width="290" height="140" rx="12" class="ecs-svc"/>
+  <text x="831" y="563" class="cell-label">ECS SERVICE</text>
+  <rect x="835" y="576" width="250" height="90" rx="10" class="task"/>
+  <text x="960" y="608" text-anchor="middle" class="name">Analytics Service</text>
+  <text x="960" y="627" text-anchor="middle" class="meta">(ECS task) · :4002</text>
+  <text x="960" y="648" text-anchor="middle" class="bg-k">Kafka consumer</text>
+
+  <!-- Row 4: Notification -->
+  <rect x="815" y="710" width="290" height="140" rx="12" class="ecs-svc"/>
+  <text x="831" y="733" class="cell-label">ECS SERVICE</text>
+  <rect x="835" y="746" width="250" height="90" rx="10" class="task"/>
+  <text x="960" y="778" text-anchor="middle" class="name">Notification Service</text>
+  <text x="960" y="797" text-anchor="middle" class="meta">(ECS task) · :4003 · emails patients</text>
+  <text x="960" y="818" text-anchor="middle" class="bg-k">Kafka consumer</text>
+
+  <!-- RDS -->
+  <rect x="1180" y="150" width="350" height="280" rx="18" class="zone"/>
+  <path d="M1208,215 a42,12 0 0,1 84,0 v100 a42,12 0 0,1 -84,0 z" class="db"/>
+  <ellipse cx="1250" cy="215" rx="42" ry="12" class="db"/>
+  <text x="1250" y="262" text-anchor="middle" class="dbname">Auth</text>
+  <text x="1250" y="280" text-anchor="middle" class="meta">Service DB</text>
+  <path d="M1313,215 a42,12 0 0,1 84,0 v100 a42,12 0 0,1 -84,0 z" class="db"/>
+  <ellipse cx="1355" cy="215" rx="42" ry="12" class="db"/>
+  <text x="1355" y="262" text-anchor="middle" class="dbname">Patient</text>
+  <text x="1355" y="280" text-anchor="middle" class="meta">Service DB</text>
+  <path d="M1418,215 a42,12 0 0,1 84,0 v100 a42,12 0 0,1 -84,0 z" class="db"/>
+  <ellipse cx="1460" cy="215" rx="42" ry="12" class="db"/>
+  <text x="1460" y="262" text-anchor="middle" class="dbname">Analytics</text>
+  <text x="1460" y="280" text-anchor="middle" class="meta">Service DB</text>
+  <text x="1355" y="414" text-anchor="middle" class="zone-label">Amazon RDS (private subnet)</text>
+
+  <!-- MSK -->
+  <rect x="1180" y="500" width="350" height="340" rx="18" class="zone"/>
+  <text x="1355" y="822" text-anchor="middle" class="zone-label">Amazon MSK (private subnet)</text>
+  <rect x="1210" y="600" width="290" height="90" rx="12" class="kafka"/>
+  <text x="1355" y="634" text-anchor="middle" class="name">Kafka Topic (patient)</text>
+  <g class="msg">
+    <rect x="1236" y="660" width="9" height="9" rx="2"/><rect x="1262" y="660" width="9" height="9" rx="2"/>
+    <rect x="1288" y="660" width="9" height="9" rx="2"/><rect x="1314" y="660" width="9" height="9" rx="2"/>
+    <rect x="1340" y="660" width="9" height="9" rx="2"/><rect x="1366" y="660" width="9" height="9" rx="2"/>
+    <rect x="1392" y="660" width="9" height="9" rx="2"/><rect x="1418" y="660" width="9" height="9" rx="2"/>
+    <rect x="1444" y="660" width="9" height="9" rx="2"/>
+  </g>
+
+  <!-- Connections: HTTP -->
+  <path d="M180,451 H243" class="rest" marker-end="url(#a-rest)"/>
+  <path d="M430,451 H513" class="rest" marker-end="url(#a-rest)"/>
+  <path d="M640,404 V328" class="rest" marker-end="url(#a-rest)"/>
+  <path d="M765,451 H833" class="rest" marker-end="url(#a-rest)"/>
+  <path d="M640,496 V621 H833" class="rest" marker-end="url(#a-rest)"/>
+  <!-- gRPC -->
+  <path d="M1060,404 V328" class="rpc" marker-end="url(#a-rpc)"/>
+  <!-- Database -->
+  <path d="M740,236 V132 H1250 V201" class="sql" marker-end="url(#a-db)"/>
+  <path d="M1085,420 H1150 V360 H1355 V331" class="sql" marker-end="url(#a-db)"/>
+  <path d="M1085,590 H1165 V372 H1460 V331" class="sql" marker-end="url(#a-db)"/>
+  <!-- Kafka -->
+  <path d="M1085,470 H1355 V596" class="evt" marker-end="url(#a-evt)"/>
+  <path d="M1208,645 H1089" class="evt" marker-end="url(#a-evt)"/>
+  <path d="M1355,690 V780 H1089" class="evt" marker-end="url(#a-evt)"/>
+
+  <!-- Legend -->
+  <g transform="translate(470,950)">
+    <path d="M0,0 H40" class="rest"/><text x="50" y="5" class="legend">HTTP</text>
+    <path d="M120,0 H160" class="rpc"/><text x="170" y="5" class="legend">gRPC</text>
+    <path d="M240,0 H280" class="sql"/><text x="290" y="5" class="legend">Database (JDBC)</text>
+    <path d="M430,0 H470" class="evt"/><text x="480" y="5" class="legend">Kafka event</text>
+  </g>
+</svg>

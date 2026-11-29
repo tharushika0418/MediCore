@@ -27,6 +27,8 @@
 
         <!-- Base URL of the API Gateway; override with: mvn test -Dgateway.url=http://... -->
         <gateway.url>http://localhost:4004</gateway.url>
+        <!-- Mailpit web/API (fake SMTP inbox) used by NotificationIntegrationTest -->
+        <mailpit.url>http://localhost:8025</mailpit.url>
     </properties>
 
     <dependencyManagement>
@@ -81,6 +83,7 @@
                     <systemPropertyVariables>
                         <!-- Available in tests as System.getProperty("gateway.url") -->
                         <gateway.url>${gateway.url}</gateway.url>
+                        <mailpit.url>${mailpit.url}</mailpit.url>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

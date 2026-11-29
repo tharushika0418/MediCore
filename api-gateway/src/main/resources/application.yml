@@ -7,6 +7,7 @@
 #   Docker:                http://<container-name>:<port>
 #                          e.g. PATIENT_SERVICE_URL=http://patient-service:4000
 #                               AUTH_SERVICE_URL=http://auth-service:4005
+#                               ANALYTICS_SERVICE_URL=http://analytics-service:4002
 # ===================================================================
 
 server:
@@ -48,6 +49,17 @@ spring:
                 - Path=/api-docs/patients
               filters:
                 - RewritePath=/api-docs/patients,/v3/api-docs
+
+            # --- Analytics Service: dashboard statistics (requires a valid JWT) ---
+            # GET http://localhost:4004/api/analytics/summary
+            #   -> GET http://analytics-service:4002/analytics/summary
+            - id: analytics-service-route
+              uri: ${ANALYTICS_SERVICE_URL:http://localhost:4002}
+              predicates:
+                - Path=/api/analytics/**
+              filters:
+                - StripPrefix=1        # remove "/api" before forwarding
+                - JwtValidation        # 401 unless auth-service validates the token
 
             # --- Auth Service: login and token validation -----------------
             # POST http://localhost:4004/auth/login

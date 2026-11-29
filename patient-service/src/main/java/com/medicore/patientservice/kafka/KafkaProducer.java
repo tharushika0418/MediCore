@@ -27,20 +27,34 @@ public class KafkaProducer {
     }
 
     public void sendPatientCreatedEvent(Patient patient) {
+        sendEvent(patient, "PATIENT_CREATED");
+    }
+
+    public void sendPatientUpdatedEvent(Patient patient) {
+        sendEvent(patient, "PATIENT_UPDATED");
+    }
+
+    public void sendPatientDeletedEvent(Patient patient) {
+        sendEvent(patient, "PATIENT_DELETED");
+    }
+
+    private void sendEvent(Patient patient, String eventType) {
         PatientEvent event = PatientEvent.newBuilder()
                 .setPatientId(patient.getId().toString())
                 .setName(patient.getName())
                 .setEmail(patient.getEmail())
-                .setEventType("PATIENT_CREATED")
+                .setEventType(eventType)
+                .setDateOfBirth(patient.getDateOfBirth().toString())
                 .build();
 
         kafkaTemplate.send(TOPIC, event.getPatientId(), event.toByteArray())
                 .whenComplete((result, ex) -> {
                     if (ex != null) {
-                        log.error("Failed to send PatientCreated event for patientId={}",
-                                event.getPatientId(), ex);
+                        log.error("Failed to send {} event for patientId={}",
+                                eventType, event.getPatientId(), ex);
                     } else {
-                        log.info("Sent PatientCreated event for patientId={} to {}-{}@{}",
+                        log.info("Sent {} event for patientId={} to {}-{}@{}",
+                                eventType,
                                 event.getPatientId(),
                                 result.getRecordMetadata().topic(),
                                 result.getRecordMetadata().partition(),

@@ -1,0 +1,12 @@
+# Keep the build context small.
+target/
+.idea/
+.vscode/
+*.iml
+*.log
+*.Dockerfile
+Dockerfile
+.dockerignore
+.mvn/
+mvnw
+mvnw.cmd

@@ -55,7 +55,7 @@
 - 🧑‍⚕️ **Patient management:** create, read, update, and delete patient records
 - 💳 **Billing:** a billing account is created automatically for each new patient (gRPC)
 - 📊 **Analytics:** patient events are consumed from Kafka, stored anonymised, and shown on a dashboard
-- 🔔 **Notifications:** patient events trigger notifications (Kafka consumer)
+- 🔔 **Notifications:** patients are emailed when their record is created, updated, or removed (Kafka consumer)
 - 🔐 **Security:** JWT bearer-token authentication, enforced at the API Gateway
 - 🚪 **Single entry point:** Spring Cloud Gateway routes and secures all client traffic
 - 🧪 **Integration tests:** end-to-end tests against the running stack
@@ -224,7 +224,7 @@ Kafka runs as a single `apache/kafka:4.4.0` container in **KRaft mode** (no ZooK
 | **appointment-service** | Books and manages appointments; bills them via billing | REST, gRPC client | – | – |
 | **billing-service** | Creates and manages billing accounts | gRPC server (called by patient and appointment) | – | `4001` (HTTP), `9001` (gRPC) |
 | **analytics-service** | Stores anonymised patient events; serves dashboard statistics | Kafka consumer, REST | PostgreSQL (`analytics-db`) | `4002` |
-| **notification-service** | Sends notifications on patient events | Kafka consumer | – | `4003` |
+| **notification-service** | Emails patients on patient events (Mailpit locally, Amazon SES on AWS) | Kafka consumer, SMTP | – | `4003` |
 
 <sub>* Planned defaults. They may change as services are implemented.</sub>
 
@@ -254,7 +254,7 @@ MediCore/
 ├── patient-service/          # Patient CRUD, gRPC client, Kafka producer
 ├── billing-service/          # gRPC server
 ├── analytics-service/        # Kafka consumer, dashboard statistics
-├── notification-service/     # Kafka consumer
+├── notification-service/     # Kafka consumer, patient emails
 ├── infrastructure/           # AWS CDK (IaC) + LocalStack scripts
 ├── integration-tests/        # End-to-end tests (JUnit 5 + RestAssured)
 ├── docs/images/              # Architecture diagrams (SVG)
@@ -312,7 +312,8 @@ Each service is configured with environment variables, so no secrets are committ
 | `SQL_INIT_MODE` | patient | `always` (seed with `data.sql`) | `always` |
 | `BILLING_SERVICE_ADDRESS` | patient | `localhost` | `billing-service` |
 | `BILLING_SERVICE_GRPC_PORT` | patient | `9001` | `9001` |
-| `KAFKA_BOOTSTRAP_SERVERS` | patient, analytics (notification planned) | `localhost:9094` | `kafka:9092` |
+| `KAFKA_BOOTSTRAP_SERVERS` | patient, analytics, notification | `localhost:9094` | `kafka:9092` |
+| `MAIL_HOST` / `MAIL_PORT` | notification | `localhost` / `1025` | `mailpit` / `1025` |
 | `JWT_SECRET` | auth *(planned)* | – | *(base64-encoded secret, never commit)* |
 | `AUTH_SERVICE_URL` | api-gateway *(planned)* | – | `http://auth-service:4005` |
 
@@ -392,7 +393,7 @@ Each service generates its own API docs from the code with [springdoc-openapi](h
 - [ ] Kafka: patient event producer
 - [ ] Analytics Service: Kafka consumer
 - [ ] Analytics dashboard: anonymised event storage, summary API, frontend page
-- [ ] Notification Service: Kafka consumer
+- [ ] Notification Service: Kafka consumer, patient emails (Mailpit inbox at http://localhost:8025)
 - [ ] Auth Service: JWT issuing and validation
 - [ ] API Gateway: routing and JWT filter
 - [ ] Integration tests

@@ -108,6 +108,22 @@ public class LocalStack extends Stack {
     analyticsService.getNode().addDependency(analyticsDbHealthCheck);
     analyticsService.getNode().addDependency(mskCluster);
 
+    // Emails go to a Mailpit container on the host (LocalStack).
+    // On real AWS: the Amazon SES SMTP endpoint, with credentials from Secrets Manager.
+    FargateService notificationService =
+        createFargateService("NotificationService",
+            "notification-service",
+            List.of(4003),
+            null,
+            null,
+            Map.of(
+                "MAIL_HOST", "host.docker.internal",
+                "MAIL_PORT", "1025"
+            ),
+            null);
+
+    notificationService.getNode().addDependency(mskCluster);
+
     FargateService patientService = createFargateService("PatientService",
         "patient-service",
         List.of(4000),

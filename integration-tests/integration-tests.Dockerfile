@@ -7,7 +7,7 @@
 #
 # Run on the same Docker network as the services:
 #   docker run --rm --network medicore-network \
-#     -e GATEWAY_URL=http://api-gateway:4004 integration-tests
+#     -e GATEWAY_URL=http://api-gateway:4004 -e MAILPIT_URL=http://mailpit:8025 integration-tests
 # ===================================================================
 
 FROM maven:3.9-eclipse-temurin-21
@@ -23,11 +23,12 @@ RUN mvn dependency:go-offline -B
 # the suite once against an address that fails instantly and ignore the
 # failures. Everything is then cached, and the container can run offline.
 COPY src ./src
-RUN mvn test -B -Dgateway.url=http://localhost:1 -Dmaven.test.failure.ignore=true -q \
+RUN mvn test -B -Dgateway.url=http://localhost:1 -Dmailpit.url=http://localhost:1 -Dmaven.test.failure.ignore=true -q \
  || true
 
-# Inside the Docker network the gateway is reached by container name
+# Inside the Docker network the gateway and Mailpit are reached by container name
 ENV GATEWAY_URL=http://api-gateway:4004
+ENV MAILPIT_URL=http://mailpit:8025
 
-# -o: offline (everything was downloaded above). Shell form so ${GATEWAY_URL} expands.
-ENTRYPOINT ["sh", "-c", "mvn -o -B test -Dgateway.url=${GATEWAY_URL}"]
+# -o: offline (everything was downloaded above). Shell form so the variables expand.
+ENTRYPOINT ["sh", "-c", "mvn -o -B test -Dgateway.url=${GATEWAY_URL} -Dmailpit.url=${MAILPIT_URL}"]

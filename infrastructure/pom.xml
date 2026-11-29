@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      MediCore infrastructure as code (AWS CDK, Java).
+      Describes the Deployment Architecture (VPC, ECS, RDS, MSK, ALB) in Java.
+      Running the app ("mvn compile exec:java") synthesizes a CloudFormation
+      template into ./cdk.out, which is then deployed to LocalStack (or AWS)
+      with the AWS CLI. Not a Spring Boot application.
+
+      Note: the Java CDK runs on jsii, which needs Node.js installed at runtime.
+    -->
+    <groupId>com.medicore</groupId>
+    <artifactId>infrastructure</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>infrastructure</name>
+    <description>MediCore AWS infrastructure (AWS CDK) for LocalStack and AWS</description>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <aws-cdk-lib.version>2.277.0</aws-cdk-lib.version>
+        <!-- Must match the constructs version aws-cdk-lib depends on -->
+        <constructs.version>10.8.1</constructs.version>
+
+        <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
+        <exec-maven-plugin.version>3.7.0</exec-maven-plugin.version>
+
+        <!-- The class with main() that builds the CDK app and synthesizes the template -->
+        <main.class>com.medicore.stack.LocalStack</main.class>
+    </properties>
+
+    <dependencies>
+        <!-- AWS CDK v2: every AWS construct (ec2, ecs, rds, msk, elasticloadbalancingv2, ...) in one library -->
+        <dependency>
+            <groupId>software.amazon.awscdk</groupId>
+            <artifactId>aws-cdk-lib</artifactId>
+            <version>${aws-cdk-lib.version}</version>
+        </dependency>
+
+        <!-- Base classes for CDK constructs (App, Stack, Construct) -->
+        <dependency>
+            <groupId>software.constructs</groupId>
+            <artifactId>constructs</artifactId>
+            <version>${constructs.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Compiles for Java 21. Declared explicitly because there is no
+                 Spring Boot parent here; Maven's built-in default (3.1) targets Java 5. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                <configuration>
+                    <release>${maven.compiler.release}</release>
+                </configuration>
+            </plugin>
+
+            <!-- Runs the CDK app: mvn compile exec:java  -> writes cdk.out/*.template.json -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec-maven-plugin.version}</version>
+                <configuration>
+                    <mainClass>${main.class}</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

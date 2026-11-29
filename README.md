@@ -93,9 +93,23 @@ In development, every service runs as a Docker container on a shared **Docker ne
 
 ### Deployment Architecture (AWS)
 
-In production, each service runs as an **ECS task** inside an **ECS service** in a single ECS cluster. Only the Application Load Balancer is public; everything else lives in private subnets.
+The AWS infrastructure is defined as code with **AWS CDK** (`infrastructure/`). Each service runs as an **ECS task** inside an **ECS service** in one Fargate cluster. Only the Application Load Balancer is public; everything else lives in private subnets.
 
-![MediCore deployment architecture on AWS: ALB in a public subnet routing to ECS services, with RDS PostgreSQL databases and an MSK Kafka topic](docs/images/deployment-architecture.svg)
+![MediCore deployment architecture on AWS: a VPC across two Availability Zones with public subnets for the load balancer and NAT gateways, and private subnets for the ECS Fargate services, the MSK Kafka brokers and the RDS PostgreSQL databases; Secrets Manager, CloudWatch Logs and Route 53 sit outside the VPC](docs/images/deployment-architecture.svg)
+
+**Availability Zones.** The VPC spans **two Availability Zones** (`maxAzs(2)`), each with a public and a private subnet:
+
+| Component | Across both AZs? | Detail |
+|---|---|---|
+| Load balancer | ✅ | One ALB node in each public subnet |
+| NAT gateways | ✅ | One per AZ, so private subnets keep outbound access if an AZ fails |
+| Kafka (MSK) | ✅ | Two brokers, one per private subnet |
+| ECS services | Partly | Tasks can run in either AZ; each service currently runs **1 task** (`desiredCount` 1) |
+| RDS databases | ❌ | Single-AZ. **Planned:** `multiAz(true)` for a standby with automatic failover |
+
+**Running every service and database in both AZs** needs two CDK changes: `desiredCount(2)` on the ECS services and `multiAz(true)` on the databases. That roughly doubles the ECS and RDS cost, so it is listed as a production step rather than enabled by default.
+
+**Outside the VPC:** Secrets Manager (generated JWT signing key and database passwords, injected into tasks at start), CloudWatch Logs (`/ecs/<service>`), and Route 53 TCP health checks on the databases. Amazon SES for notification emails is planned.
 
 ### Service Layered Architecture
 
@@ -352,7 +366,7 @@ cd infrastructure && ./mvnw compile exec:java
 ./localstack-deploy.sh
 ```
 
-The same template can be deployed to a real AWS account after it has been checked on LocalStack.
+> **Status:** the CDK app synthesises a complete CloudFormation template (VPC, ECS Fargate, RDS, MSK, ALB, Secrets Manager). Deploying it to LocalStack requires a LocalStack plan that includes RDS, ECS, MSK and ELB; on the free tier those services are unavailable, so the stack has not been deployed yet. The same template can be deployed to a real AWS account (note that MSK, RDS and NAT gateways are billed hourly).
 
 ---
 

@@ -109,7 +109,7 @@
   <text x="860" y="288" text-anchor="middle" class="pill-s">(Protobuf over HTTP/2)</text>
 
   <rect x="430" y="470" width="300" height="46" rx="12" class="pill"/>
-  <text x="580" y="489" text-anchor="middle" class="pill-t">PatientEvent published on create</text>
+  <text x="580" y="489" text-anchor="middle" class="pill-t">PatientEvent on create, update, delete</text>
   <text x="580" y="506" text-anchor="middle" class="pill-s">(Protobuf, asynchronous: fire and forget)</text>
 
   <!-- Legend -->
